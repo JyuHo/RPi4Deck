@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1639" viewBox="0 0 1400 1639" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">
+<rect width="1400" height="1639" fill="#ffffff"/>
+<text x="40" y="50" font-size="28" text-anchor="start" font-weight="bold" fill="#111827">RPi4Deck : câblage de la manette</text>
+<text x="40" y="80" font-size="16" text-anchor="start" font-weight="normal" fill="#374151">Teensy 2.0, boutons et sticks de la coque Wii U, PCB violet de façade, RetroPSU, batterie et Raspberry Pi 4.</text>
+<text x="40" y="104" font-size="16" text-anchor="start" font-weight="normal" fill="#374151">Trait plein : confirmé par le code de la manette ou par toi.  Pointillés : à vérifier sur la console.</text>
+<rect x="520" y="150" width="360" height="639" rx="10" fill="#f3f4f6" stroke="#111827" stroke-width="3"/>
+<text x="700.0" y="182" font-size="22" text-anchor="middle" font-weight="bold" fill="#111827">Teensy 2.0</text>
+<text x="700.0" y="204" font-size="13" text-anchor="middle" font-weight="normal" fill="#4b5563" font-style="italic">broche (nom imprimé)</text>
+<text x="534" y="250" font-size="15" text-anchor="start" font-weight="bold" fill="#2563eb">0 (B0)</text>
+<circle cx="520" cy="245" r="4.5" fill="#2563eb"/>
+<text x="534" y="282" font-size="15" text-anchor="start" font-weight="bold" fill="#2563eb">1 (B1)</text>
+<circle cx="520" cy="277" r="4.5" fill="#2563eb"/>
+<text x="534" y="314" font-size="15" text-anchor="start" font-weight="bold" fill="#2563eb">2 (B2)</text>
+<circle cx="520" cy="309" r="4.5" fill="#2563eb"/>
+<text x="534" y="346" font-size="15" text-anchor="start" font-weight="bold" fill="#2563eb">3 (B3)</text>
+<circle cx="520" cy="341" r="4.5" fill="#2563eb"/>
+<text x="534" y="378" font-size="15" text-anchor="start" font-weight="bold" fill="#2563eb">4 (B7)</text>
+<circle cx="520" cy="373" r="4.5" fill="#2563eb"/>
+<text x="534" y="410" font-size="15" text-anchor="start" font-weight="bold" fill="#2563eb">5 (D0)</text>
+<circle cx="520" cy="405" r="4.5" fill="#2563eb"/>
+<text x="534" y="442" font-size="15" text-anchor="start" font-weight="bold" fill="#2563eb">6 (D1)</text>
+<circle cx="520" cy="437" r="4.5" fill="#2563eb"/>
+<text x="534" y="474" font-size="15" text-anchor="start" font-weight="bold" fill="#2563eb">7 (D2)</text>
+<circle cx="520" cy="469" r="4.5" fill="#2563eb"/>
+<text x="534" y="554" font-size="15" text-anchor="start" font-weight="bold" fill="#0d9488">11 (D6)</text>
+<circle cx="520" cy="549" r="4.5" fill="#0d9488"/>
+<text x="534" y="586" font-size="15" text-anchor="start" font-weight="bold" fill="#0d9488">12 (D7)</text>
+<circle cx="520" cy="581" r="4.5" fill="#0d9488"/>
+<text x="534" y="618" font-size="15" text-anchor="start" font-weight="bold" fill="#0d9488">13 (B4)</text>
+<circle cx="520" cy="613" r="4.5" fill="#0d9488"/>
+<text x="534" y="650" font-size="15" text-anchor="start" font-weight="bold" fill="#0d9488">14 (B5)</text>
+<circle cx="520" cy="645" r="4.5" fill="#0d9488"/>
+<text x="534" y="682" font-size="15" text-anchor="start" font-weight="bold" fill="#0d9488">15 (B6)</text>
+<circle cx="520" cy="677" r="4.5" fill="#0d9488"/>
+<text x="534" y="714" font-size="15" text-anchor="start" font-weight="bold" fill="#0d9488">22 (D4)</text>
+<circle cx="520" cy="709" r="4.5" fill="#0d9488"/>
+<text x="866" y="250" font-size="15" text-anchor="end" font-weight="bold" fill="#d97706">16 (F7, A5)</text>
+<circle cx="880" cy="245" r="4.5" fill="#d97706"/>
+<text x="866" y="282" font-size="15" text-anchor="end" font-weight="bold" fill="#d97706">17 (F6, A4)</text>
+<circle cx="880" cy="277" r="4.5" fill="#d97706"/>
+<text x="866" y="314" font-size="15" text-anchor="end" font-weight="bold" fill="#d97706">18 (F5)</text>
+<circle cx="880" cy="309" r="4.5" fill="#d97706"/>
+<text x="866" y="394" font-size="15" text-anchor="end" font-weight="bold" fill="#c2410c">21 (F0, A0)</text>
+<circle cx="880" cy="389" r="4.5" fill="#c2410c"/>
+<text x="866" y="426" font-size="15" text-anchor="end" font-weight="bold" fill="#c2410c">20 (F1, A1)</text>
+<circle cx="880" cy="421" r="4.5" fill="#c2410c"/>
+<text x="866" y="458" font-size="15" text-anchor="end" font-weight="bold" fill="#c2410c">19 (F4)</text>
+<circle cx="880" cy="453" r="4.5" fill="#c2410c"/>
+<text x="866" y="538" font-size="15" text-anchor="end" font-weight="bold" fill="#7c3aed">8 (D3)</text>
+<circle cx="880" cy="533" r="4.5" fill="#7c3aed"/>
+<text x="866" y="570" font-size="15" text-anchor="end" font-weight="bold" fill="#7c3aed">9 (C6)</text>
+<circle cx="880" cy="565" r="4.5" fill="#7c3aed"/>
+<text x="866" y="602" font-size="15" text-anchor="end" font-weight="bold" fill="#7c3aed">10 (C7)</text>
+<circle cx="880" cy="597" r="4.5" fill="#7c3aed"/>
+<text x="866" y="634" font-size="15" text-anchor="end" font-weight="bold" fill="#7c3aed">23 (D5)</text>
+<circle cx="880" cy="629" r="4.5" fill="#7c3aed"/>
+<text x="866" y="692" font-size="15" text-anchor="end" font-weight="bold" fill="#dc2626">VCC (5 V)</text>
+<circle cx="880" cy="687" r="4.5" fill="#dc2626"/>
+<text x="866" y="724" font-size="15" text-anchor="end" font-weight="bold" fill="#111827">GND</text>
+<circle cx="880" cy="719" r="4.5" fill="#111827"/>
+<text x="700.0" y="773" font-size="14" text-anchor="middle" font-weight="normal" fill="#4b5563">USB : vers un port USB du Pi</text>
+<rect x="40" y="203" width="300" height="284" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="54" y="225" font-size="16" text-anchor="start" font-weight="bold" fill="#2563eb">Boutons côté droit</text>
+<text x="80" y="250" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">Y</text>
+<circle cx="64" cy="245" r="6" fill="none" stroke="#2563eb" stroke-width="2"/>
+<polyline points="340,245 520,245" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="80" y="282" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">+ (Start)</text>
+<circle cx="64" cy="277" r="6" fill="none" stroke="#2563eb" stroke-width="2"/>
+<polyline points="340,277 520,277" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="80" y="314" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">− (Select)</text>
+<circle cx="64" cy="309" r="6" fill="none" stroke="#2563eb" stroke-width="2"/>
+<polyline points="340,309 520,309" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="80" y="346" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">B</text>
+<circle cx="64" cy="341" r="6" fill="none" stroke="#2563eb" stroke-width="2"/>
+<polyline points="340,341 520,341" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="80" y="378" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">R</text>
+<circle cx="64" cy="373" r="6" fill="none" stroke="#2563eb" stroke-width="2"/>
+<polyline points="340,373 520,373" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="80" y="410" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">ZR</text>
+<circle cx="64" cy="405" r="6" fill="none" stroke="#2563eb" stroke-width="2"/>
+<polyline points="340,405 520,405" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="80" y="442" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">A</text>
+<circle cx="64" cy="437" r="6" fill="none" stroke="#2563eb" stroke-width="2"/>
+<polyline points="340,437 520,437" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="80" y="474" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">X</text>
+<circle cx="64" cy="469" r="6" fill="none" stroke="#2563eb" stroke-width="2"/>
+<polyline points="340,469 520,469" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="40" y="507" width="300" height="220" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+<text x="54" y="529" font-size="16" text-anchor="start" font-weight="bold" fill="#0d9488">Croix et gâchettes gauches</text>
+<text x="80" y="554" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">L</text>
+<circle cx="64" cy="549" r="6" fill="none" stroke="#0d9488" stroke-width="2"/>
+<polyline points="340,549 520,549" fill="none" stroke="#0d9488" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="80" y="586" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">Gauche</text>
+<circle cx="64" cy="581" r="6" fill="none" stroke="#0d9488" stroke-width="2"/>
+<polyline points="340,581 520,581" fill="none" stroke="#0d9488" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="80" y="618" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">Droite</text>
+<circle cx="64" cy="613" r="6" fill="none" stroke="#0d9488" stroke-width="2"/>
+<polyline points="340,613 520,613" fill="none" stroke="#0d9488" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="80" y="650" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">Bas</text>
+<circle cx="64" cy="645" r="6" fill="none" stroke="#0d9488" stroke-width="2"/>
+<polyline points="340,645 520,645" fill="none" stroke="#0d9488" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="80" y="682" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">Haut</text>
+<circle cx="64" cy="677" r="6" fill="none" stroke="#0d9488" stroke-width="2"/>
+<polyline points="340,677 520,677" fill="none" stroke="#0d9488" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="80" y="714" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">ZL</text>
+<circle cx="64" cy="709" r="6" fill="none" stroke="#0d9488" stroke-width="2"/>
+<polyline points="340,709 520,709" fill="none" stroke="#0d9488" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="40" y="813" font-size="14" text-anchor="start" font-weight="normal" fill="#374151">Chaque bouton relie sa broche à GND (pas de résistance :</text>
+<text x="40" y="833" font-size="14" text-anchor="start" font-weight="normal" fill="#374151">la Teensy active son tirage interne).</text>
+<rect x="1010" y="203" width="350" height="124" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+<text x="1024" y="225" font-size="16" text-anchor="start" font-weight="bold" fill="#d97706">Stick gauche</text>
+<text x="1024" y="250" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">X (potentiomètre)</text>
+<polyline points="880,245 1010,245" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="1024" y="282" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">Y (potentiomètre)</text>
+<polyline points="880,277 1010,277" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="1024" y="314" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">clic (L3) (contact vers GND)</text>
+<polyline points="880,309 1010,309" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="1010" y="347" width="350" height="124" rx="10" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>
+<text x="1024" y="369" font-size="16" text-anchor="start" font-weight="bold" fill="#c2410c">Stick droit</text>
+<text x="1024" y="394" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">X (potentiomètre)</text>
+<polyline points="880,389 1010,389" fill="none" stroke="#c2410c" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="1024" y="426" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">Y (potentiomètre)</text>
+<polyline points="880,421 1010,421" fill="none" stroke="#c2410c" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="1024" y="458" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">clic (R3) (contact vers GND)</text>
+<polyline points="880,453 1010,453" fill="none" stroke="#c2410c" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="1010" y="491" width="350" height="156" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1024" y="513" font-size="16" text-anchor="start" font-weight="bold" fill="#7c3aed">PCB violet de façade (Helder)</text>
+<text x="1024" y="538" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">TV</text>
+<polyline points="880,533 1010,533" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="1024" y="570" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">HOME</text>
+<polyline points="880,565 1010,565" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="1024" y="602" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">HOME LED1  ← sortie Teensy</text>
+<polyline points="880,597 1010,597" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="1024" y="634" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">C − (LED CHRG), en option</text>
+<polyline points="880,629 1010,629" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="8 6" stroke-linejoin="round"/>
+<polyline points="880,687 940,687" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="8 6" stroke-linejoin="round"/>
+<polyline points="880,719 940,719" fill="none" stroke="#111827" stroke-width="2.5" stroke-dasharray="8 6" stroke-linejoin="round"/>
+<text x="948" y="692" font-size="14" text-anchor="start" font-weight="normal" fill="#dc2626">5 V des deux sticks</text>
+<text x="948" y="724" font-size="14" text-anchor="start" font-weight="normal" fill="#111827">GND des sticks et des boutons</text>
+<text x="40" y="879" font-size="22" text-anchor="start" font-weight="bold" fill="#111827">Alimentation et liaison au Pi</text>
+<rect x="40" y="969" width="230" height="110" rx="10" fill="#f9fafb" stroke="#111827" stroke-width="2"/>
+<text x="54" y="997" font-size="17" text-anchor="start" font-weight="bold" fill="#111827">Batterie Megabat 4.5</text>
+<circle cx="270" cy="1039" r="4.5" fill="#111827"/>
+<text x="256" y="1044" font-size="15" text-anchor="end" font-weight="normal" fill="#111827">+ / −</text>
+<rect x="470" y="909" width="400" height="290" rx="10" fill="#f9fafb" stroke="#111827" stroke-width="3"/>
+<text x="484" y="935" font-size="17" text-anchor="start" font-weight="bold" fill="#111827">RetroPSU</text>
+<text x="484" y="955" font-size="12" text-anchor="start" font-weight="normal" fill="#4b5563" font-style="italic">charge par micro-USB, jauge ADS1015 (I2C 0x48)</text>
+<text x="484" y="1044" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">BAT+ / BAT−</text>
+<circle cx="470" cy="1039" r="4.5" fill="#111827"/>
+<text x="484" y="1114" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">EN</text>
+<circle cx="470" cy="1109" r="4.5" fill="#111827"/>
+<text x="484" y="1131" font-size="12" text-anchor="start" font-weight="normal" fill="#4b5563" font-style="italic">allume / éteint la carte</text>
+<rect x="1010" y="909" width="350" height="290" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="3"/>
+<text x="1024" y="935" font-size="17" text-anchor="start" font-weight="bold" fill="#15803d">Raspberry Pi 4 (connecteur GPIO)</text>
+<text x="856" y="1014" font-size="15" text-anchor="end" font-weight="normal" fill="#111827">OUTPUT 5V</text>
+<circle cx="870" cy="1009" r="4.5" fill="#dc2626"/>
+<text x="856" y="1056" font-size="15" text-anchor="end" font-weight="normal" fill="#111827">OUTPUT GND</text>
+<circle cx="870" cy="1051" r="4.5" fill="#111827"/>
+<text x="1024" y="1056" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">broche 6 : GND</text>
+<circle cx="1010" cy="1051" r="4.5" fill="#15803d"/>
+<polyline points="870,1051 1010,1051" fill="none" stroke="#111827" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="856" y="1098" font-size="15" text-anchor="end" font-weight="normal" fill="#111827">SDA</text>
+<circle cx="870" cy="1093" r="4.5" fill="#0891b2"/>
+<text x="1024" y="1098" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">broche 3 : SDA</text>
+<circle cx="1010" cy="1093" r="4.5" fill="#15803d"/>
+<polyline points="870,1093 1010,1093" fill="none" stroke="#0891b2" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="856" y="1140" font-size="15" text-anchor="end" font-weight="normal" fill="#111827">SCL</text>
+<circle cx="870" cy="1135" r="4.5" fill="#0891b2"/>
+<text x="1024" y="1140" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">broche 5 : SCL</text>
+<circle cx="1010" cy="1135" r="4.5" fill="#15803d"/>
+<polyline points="870,1135 1010,1135" fill="none" stroke="#0891b2" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="1024" y="980" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">broche 2 ou 4 : 5 V</text>
+<circle cx="1010" cy="975" r="4.5" fill="#15803d"/>
+<polyline points="270,1039 470,1039" fill="none" stroke="#111827" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="470" y="1249" width="400" height="200" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="3"/>
+<text x="484" y="1275" font-size="17" text-anchor="start" font-weight="bold" fill="#7c3aed">PCB violet de façade (Helder)</text>
+<text x="484" y="1295" font-size="12" text-anchor="start" font-weight="normal" fill="#4b5563" font-style="italic">SI4562CDY, SI2301CDS, MBR0520, LED CHRG / FULL</text>
+<text x="484" y="1313" font-size="13" text-anchor="start" font-weight="normal" fill="#7c3aed" font-style="italic">HOME, TV, LED1, C − : vers la Teensy. POWER : PCB seul</text>
+<text x="484" y="1354" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">TX</text>
+<circle cx="470" cy="1349" r="4.5" fill="#7c3aed"/>
+<text x="484" y="1384" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">VCC-IN</text>
+<text x="484" y="1414" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">GND</text>
+<text x="484" y="1440" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">VCC-OUT</text>
+<text x="1024" y="1182" font-size="15" text-anchor="start" font-weight="normal" fill="#111827">broche 8 : GPIO14 TX</text>
+<circle cx="1010" cy="1177" r="4.5" fill="#15803d"/>
+<polyline points="470,1349 410,1349 410,1471 980,1471 980,1177 1010,1177" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="458" y="1114" font-size="13" text-anchor="end" font-weight="normal" fill="#4b5563" font-style="italic">non branchée</text>
+<text x="856" y="1414" font-size="13" text-anchor="end" font-weight="normal" fill="#4b5563" font-style="italic">masse commune</text>
+<circle cx="870" cy="1409" r="4.5" fill="#111827"/>
+<polyline points="870,1409 915,1409 915,1051" fill="none" stroke="#111827" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="915" cy="1051" r="4.5" fill="#111827"/>
+<text x="856" y="1384" font-size="13" text-anchor="end" font-weight="normal" fill="#4b5563" font-style="italic">5 V du RetroPSU</text>
+<circle cx="870" cy="1379" r="4.5" fill="#dc2626"/>
+<polyline points="870,1009 895,1009 895,1379 870,1379" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="856" y="1440" font-size="13" text-anchor="end" font-weight="normal" fill="#4b5563" font-style="italic">5 V vers le Pi</text>
+<circle cx="870" cy="1435" r="4.5" fill="#dc2626"/>
+<polyline points="870,1435 940,1435 940,975 1010,975" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="40" y="1509" font-size="14" text-anchor="start" font-weight="normal" fill="#374151">• PCB violet : interrupteur d'alimentation du Pi (VCC-IN depuis le 5 V du RetroPSU, VCC-OUT vers le Pi). Son TX suit le</text>
+<text x="40" y="1531" font-size="14" text-anchor="start" font-weight="normal" fill="#374151">  GPIO14 du Pi : haut tant que le Pi tourne, il retombe à l'extinction et le 5 V est coupé. L'image active enable_uart=1.</text>
+<text x="40" y="1553" font-size="14" text-anchor="start" font-weight="normal" fill="#374151">• Broche 11 de la Teensy (L) : la LED soudée sur la Teensy est aussi sur cette broche ; si L reste enfoncé,</text>
+<text x="40" y="1575" font-size="14" text-anchor="start" font-weight="normal" fill="#374151">  retirer la LED ou passer le fil sur la broche 24 (E6) et changer PIN_L dans le code.</text>
+<text x="40" y="1597" font-size="14" text-anchor="start" font-weight="normal" fill="#374151">• Tout changement de broche se fait en haut de rpi4deck-manette.ino, puis ici (controller/tools/cablage.py).</text>
+</svg>

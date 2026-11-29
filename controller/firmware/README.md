@@ -1,6 +1,5 @@
-# Firmware du contrôleur
+# Firmware Teensy 2.0
 
-Code source du firmware qui lit les boutons, sticks et gâchettes de la manette
-Wii U et les expose au Raspberry Pi 4.
-
-Le firmware et les instructions de flashage seront ajoutés ici.
+Le sketch de la manette est dans `rpi4deck-manette/`.
+Voir [../README.md](../README.md) pour le brochage, le câblage, le téléversement
+et les vérifications sur la console.
