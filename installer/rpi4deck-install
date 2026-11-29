@@ -1,0 +1,233 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC2034
+# RPi4Deck installer: RetroArch, libretro cores, EmulationStation-RE and the
+# console service.
+#
+# Run with sudo. See `rpi4deck-install help` for the available commands.
+
+set -euo pipefail
+
+INSTALLER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+RPI4DECK_INSTALLER_VERSION="2026.11.29"
+
+# shellcheck source=scriptmodules/common.sh
+source "$INSTALLER_DIR/scriptmodules/common.sh"
+# shellcheck source=versions.env
+source "$INSTALLER_DIR/versions.env"
+# shellcheck source=scriptmodules/system.sh
+source "$INSTALLER_DIR/scriptmodules/system.sh"
+# shellcheck source=scriptmodules/retroarch.sh
+source "$INSTALLER_DIR/scriptmodules/retroarch.sh"
+# shellcheck source=scriptmodules/cores.sh
+source "$INSTALLER_DIR/scriptmodules/cores.sh"
+# shellcheck source=scriptmodules/emulationstation.sh
+source "$INSTALLER_DIR/scriptmodules/emulationstation.sh"
+# shellcheck source=scriptmodules/menu.sh
+source "$INSTALLER_DIR/scriptmodules/menu.sh"
+
+RPI4DECK_USER="${RPI4DECK_USER:-}"
+if [[ -z "$RPI4DECK_USER" ]]; then
+    RPI4DECK_USER="${SUDO_USER:-rpi4deck}"
+    [[ "$RPI4DECK_USER" == "root" ]] && RPI4DECK_USER=rpi4deck
+fi
+
+CORES_TAG="$RPI4DECK_CORES_TAG"
+ES_TAG="$RPI4DECK_ES_TAG"
+NO_SERVICE=0
+RESET_CONFIG=0
+ASSUME_YES=0
+SKIP_RETROARCH=0
+SKIP_CORES=0
+SKIP_ES=0
+SKIP_BLUETOOTH=0
+LATEST=0
+CORES_TAG_EXPLICIT=0
+ES_TAG_EXPLICIT=0
+
+usage() {
+    cat <<'EOF'
+Usage : rpi4deck-install [commande] [options]
+
+Commandes :
+  install     installe ou répare les composants (versions épinglées)
+  update      installe les dernières releases des cores et d'EmulationStation-RE
+  status      affiche l'état de l'installation
+  menu        ouvre le menu interactif
+  start       démarre l'interface sur tty1
+  stop        arrête l'interface
+  console     rend la console tty1 et désactive le démarrage de l'interface
+  version     affiche la version de l'installateur
+  help        affiche cette aide
+
+Options :
+  --user NAME          utilisateur qui possède l'interface (défaut : rpi4deck)
+  --cores-tag TAG      release de cores précise (défaut : version épinglée)
+  --es-tag TAG         release EmulationStation-RE précise (défaut : version épinglée)
+  --latest             utiliser les dernières releases
+  --no-service         ne pas installer le service de démarrage
+  --skip-retroarch     ne pas installer RetroArch
+  --skip-cores         ne pas installer les cores
+  --skip-es            ne pas installer EmulationStation-RE
+  --skip-bluetooth     ne pas installer Bluetooth
+  --reset-config       remplacer les configurations (sauvegarde .bak)
+  --yes                ne pas demander de confirmation
+
+Sans commande, le menu s'ouvre sur un terminal ; sinon `install` est lancé.
+EOF
+}
+
+parse_args() {
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --user)
+                [[ $# -ge 2 ]] || die "--user attend un nom"
+                RPI4DECK_USER="$2"
+                shift 2
+                ;;
+            --cores-tag)
+                [[ $# -ge 2 ]] || die "--cores-tag attend une valeur"
+                CORES_TAG="$2"
+                CORES_TAG_EXPLICIT=1
+                shift 2
+                ;;
+            --es-tag)
+                [[ $# -ge 2 ]] || die "--es-tag attend une valeur"
+                ES_TAG="$2"
+                ES_TAG_EXPLICIT=1
+                shift 2
+                ;;
+            --latest)
+                LATEST=1
+                shift
+                ;;
+            --no-service)
+                NO_SERVICE=1
+                shift
+                ;;
+            --skip-retroarch)
+                SKIP_RETROARCH=1
+                shift
+                ;;
+            --skip-cores)
+                SKIP_CORES=1
+                shift
+                ;;
+            --skip-es)
+                SKIP_ES=1
+                shift
+                ;;
+            --skip-bluetooth)
+                SKIP_BLUETOOTH=1
+                shift
+                ;;
+            --reset-config)
+                RESET_CONFIG=1
+                shift
+                ;;
+            --yes)
+                ASSUME_YES=1
+                shift
+                ;;
+            --help | -h)
+                usage
+                exit 0
+                ;;
+            *)
+                die "option inconnue : $1 (voir rpi4deck-install help)"
+                ;;
+        esac
+    done
+}
+
+summary() {
+    log "Installation terminée"
+    show_status
+    if [[ "$NO_SERVICE" -eq 0 ]] && systemd_available; then
+        info "L'interface démarrera au prochain boot sur tty1."
+        info "Pour démarrer maintenant : sudo systemctl start rpi4deck-es.service"
+    fi
+}
+
+install_all() {
+    require_root
+    system_check
+    ensure_user
+    install_base_packages
+    create_layout
+
+    if [[ "$LATEST" -eq 1 ]]; then
+        [[ "$CORES_TAG_EXPLICIT" -eq 0 ]] && CORES_TAG=""
+        [[ "$ES_TAG_EXPLICIT" -eq 0 ]] && ES_TAG=""
+    fi
+
+    if [[ "$SKIP_RETROARCH" -eq 0 ]]; then
+        install_retroarch
+    fi
+    if [[ "$SKIP_CORES" -eq 0 ]]; then
+        install_cores
+    fi
+    if [[ "$SKIP_ES" -eq 0 ]]; then
+        install_emulationstation
+    fi
+    if [[ "$SKIP_BLUETOOTH" -eq 0 ]]; then
+        setup_bluetooth
+    fi
+    if [[ "$NO_SERVICE" -eq 0 ]]; then
+        install_service
+    fi
+
+    summary
+}
+
+COMMAND=""
+if [[ $# -gt 0 && "$1" != -* ]]; then
+    COMMAND="$1"
+    shift
+fi
+parse_args "$@"
+
+if [[ -z "$COMMAND" ]]; then
+    if [[ -t 0 && -t 1 ]]; then
+        COMMAND=menu
+    else
+        COMMAND=install
+    fi
+fi
+
+WORKDIR="$(mktemp -d)"
+cleanup() {
+    rm -rf "$WORKDIR"
+}
+trap cleanup EXIT
+
+case "$COMMAND" in
+    install | update)
+        [[ "$COMMAND" == "update" ]] && LATEST=1
+        install_all
+        ;;
+    status)
+        show_status
+        ;;
+    menu)
+        require_root
+        menu_main
+        ;;
+    start)
+        start_interface
+        ;;
+    stop)
+        stop_interface
+        ;;
+    console)
+        console_mode
+        ;;
+    version)
+        printf '%s\n' "$RPI4DECK_INSTALLER_VERSION"
+        ;;
+    help)
+        usage
+        ;;
+    *)
+        die "commande inconnue : $COMMAND (voir rpi4deck-install help)"
+        ;;
+esac

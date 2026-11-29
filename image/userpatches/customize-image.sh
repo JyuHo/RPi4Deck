@@ -130,10 +130,10 @@ install_rpi4deck() {
 
     cat >/etc/update-motd.d/99-rpi4deck <<'_EOF_'
 #!/bin/sh
-[ -d /opt/rpi4deck ] && exit 0
+[ -f /usr/local/share/rpi4deck/components/es ] && exit 0
 echo ""
 echo " RPi4Deck : l'installation n'est pas encore faite."
-echo " Consultez la documentation du projet pour installer l'interface et les émulateurs."
+echo " Lancez : sudo rpi4deck-install"
 echo ""
 _EOF_
     chmod +x /etc/update-motd.d/99-rpi4deck

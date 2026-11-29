@@ -20,7 +20,10 @@ step() {
 # --- Shell syntax and ShellCheck ------------------------------------------------
 
 mapfile -t scripts < <(git ls-files '*.sh')
-scripts+=("image/userpatches/overlay/rpi4deck/rpi4deck-wifi")
+scripts+=(
+    "image/userpatches/overlay/rpi4deck/rpi4deck-wifi"
+    "installer/rpi4deck-install"
+)
 mapfile -t scripts < <(printf '%s\n' "${scripts[@]}" | sort -u)
 
 step "Shell syntax (${#scripts[@]} files)"
@@ -81,6 +84,42 @@ if [[ -n "$duplicates" ]]; then
     echo "duplicate core names: $duplicates" >&2
     exit 1
 fi
+
+step "installer/cores.list"
+diff -u <(jq -r '.cores[].name' cores/cores.json) installer/cores.list
+
+# --- Installer ----------------------------------------------------------------
+
+step "Installer help"
+./installer/rpi4deck-install --help >/dev/null
+
+step "Installer configuration files"
+python3 - <<'PY'
+from pathlib import Path
+import sys
+import xml.etree.ElementTree as ET
+
+failed = False
+for path in [Path("installer/config/es_systems.cfg")]:
+    try:
+        ET.parse(path)
+    except Exception as error:
+        print(f"{path}: {error}", file=sys.stderr)
+        failed = True
+
+# EmulationStation settings are a list of top-level elements, not a single
+# document; wrap them before parsing.
+settings = Path("installer/config/es_settings.cfg")
+try:
+    text = settings.read_text().replace('<?xml version="1.0"?>', "")
+    ET.fromstring("<root>" + text + "</root>")
+except Exception as error:
+    print(f"{settings}: {error}", file=sys.stderr)
+    failed = True
+
+if failed:
+    sys.exit(1)
+PY
 
 # --- Kernel patch parses ------------------------------------------------------
 

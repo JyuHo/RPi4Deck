@@ -102,8 +102,8 @@ sudo iw dev wlan0 set power_save off
 - noyau optimisé et modules ;
 - PipeWire, Wi-Fi, Avahi, I2C pour la jauge de batterie ;
 - assistant Wi-Fi `rpi4deck.txt` sur la partition de démarrage ;
-- installateur RPi4Deck **si** `installer/rpi4deck-install` existe dans le
-  dépôt ; sinon l'image de base est produite sans lui.
+- installateur `rpi4deck-install` et ses modules, prêts à installer
+  RetroArch, les cores et EmulationStation-RE.
 
 L'image ne contient pas encore l'interface ni les émulateurs : ils seront
 ajoutés par l'installateur.
