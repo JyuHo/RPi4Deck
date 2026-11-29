@@ -35,12 +35,12 @@ Les images sont publiées dans des releases **épinglées** `image-v<version>` :
 le tag pointe sur le commit qui a produit l'image et la release n'est plus
 modifiée après publication.
 
-Première image :
-[image-v2026.11.29](https://github.com/JyuHo/RPi4Deck/releases/tag/image-v2026.11.29)
+Dernière image :
+[image-v2026.11.29-2](https://github.com/JyuHo/RPi4Deck/releases/tag/image-v2026.11.29-2)
 
 ```sh
-xz -dk rpi4deck-2026.11.29-rpi4b-trixie-6.18.65-arm64.img.xz
-sudo dd if=rpi4deck-2026.11.29-rpi4b-trixie-6.18.65-arm64.img of=/dev/sdX \
+xz -dk rpi4deck-2026.11.29-2-rpi4b-trixie-6.18.65-arm64.img.xz
+sudo dd if=rpi4deck-2026.11.29-2-rpi4b-trixie-6.18.65-arm64.img of=/dev/sdX \
     bs=4M status=progress conv=fsync
 ```
 
