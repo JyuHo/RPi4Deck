@@ -105,7 +105,7 @@ jobs:
           expected="$(jq -r '.cores[].name' cores/cores.json | wc -l)"
           actual="$(find dist -maxdepth 1 -name '*_libretro.tar.xz' | wc -l)"
           test "$actual" -eq "$expected"
-          (cd dist && sha256sum ./*.tar.xz > SHA256SUMS)
+          (cd dist && sha256sum -- *.tar.xz > SHA256SUMS)
           cat dist/SHA256SUMS
 
       - name: Publier la release
@@ -137,7 +137,7 @@ jobs:
             echo "## Vérification"
             echo
             echo '```sh'
-            echo 'sha256sum -c SHA256SUMS'
+            echo 'sha256sum -c --ignore-missing SHA256SUMS'
             echo '```'
           } > "$notes"
 
