@@ -1,0 +1,328 @@
+#!/bin/bash
+# RPi4Deck: Wi-Fi from /boot/firmware/rpi4deck.txt, the boot partition of the microSD card that any computer
+# can edit. Without argument (rpi4deck-wifi.service, at each boot before the network starts) the networks are
+# written as a netplan file: none, or WIFI_ENABLED="0", removes it and the console keeps only the Ethernet port.
+#
+# The file is the only place where the networks are kept. A Wi-Fi menu can change
+# it through this script:
+#   available | state | list                   any user: usable here, saved networks, visible SSIDs
+#   scanlist | apply | connect "<ssid>"        root, through sudo (/etc/sudoers.d/rpi4deck-wifi): fresh scan,
+#                                              save and apply the wifi.* keys read on stdin, use one network now
+# WIFI_SSID/WIFI_KEY is the first network (wifi.ssid/wifi.key), WIFI2_SSID/WIFI2_KEY the second (wifi2.*)...
+
+self=/usr/local/sbin/rpi4deck-wifi
+if [[ -n $SUDO_USER ]]; then
+    unset RPI4DECK_CONF RPI4DECK_NETPLAN RPI4DECK_IFACE
+fi
+conf=${RPI4DECK_CONF:-/boot/firmware/rpi4deck.txt}
+netplan_file=${RPI4DECK_NETPLAN:-/etc/netplan/40-rpi4deck-wifi.yaml}
+# tests: no netplan, ip, iw, wpa_cli or sudo
+dry=${RPI4DECK_NETPLAN:+1}
+
+# first wireless interface (wlan0 on the Pi 4)
+iface() {
+    if [[ -n $RPI4DECK_IFACE ]]; then
+        echo "$RPI4DECK_IFACE"
+        return 0
+    fi
+    local dev
+    for dev in /sys/class/net/*; do
+        if [[ -d $dev/wireless ]]; then
+            echo "${dev##*/}"
+            return 0
+        fi
+    done
+    return 1
+}
+
+# ---- rpi4deck.txt ---------------------------------------------------------------
+
+# fills enabled ("0", "1" or "" for "when a network is set"), country, ssids[], keys[] (first network at index 1)
+read_conf() {
+    enabled="" country="FR"
+    ssids=() keys=()
+    local -A ssid_by=() key_by=()
+    local line name value n
+    [[ -f $conf ]] || return 0
+    while IFS= read -r line || [[ -n $line ]]; do
+        line=${line%$'\r'}
+        [[ $line =~ ^[[:space:]]*(WIFI([0-9]*)_(SSID|KEY)|WIFI_COUNTRY|WIFI_ENABLED)[[:space:]]*=(.*)$ ]] || continue
+        name=${BASH_REMATCH[1]}
+        n=${BASH_REMATCH[2]:-1}
+        value=${BASH_REMATCH[4]}
+        # spaces around the value, then the quotes around it
+        value="${value#"${value%%[![:space:]]*}"}"
+        value="${value%"${value##*[![:space:]]}"}"
+        if [[ $value =~ ^\"(.*)\"$ || $value =~ ^\'(.*)\'$ ]]; then
+            value=${BASH_REMATCH[1]}
+        fi
+        case $name in
+            WIFI_COUNTRY) country=${value:-FR} ;;
+            WIFI_ENABLED) enabled=$value ;;
+            *_SSID) ssid_by[$((10#$n))]=$value ;;
+            *_KEY) key_by[$((10#$n))]=$value ;;
+        esac
+    done < "$conf"
+    # networks in order, without the empty ones
+    for n in $(printf '%s\n' "${!ssid_by[@]}" | sort -n); do
+        [[ -n ${ssid_by[$n]} ]] || continue
+        ssids+=("${ssid_by[$n]}")
+        keys+=("${key_by[$n]}")
+    done
+    ssids=("" "${ssids[@]}")
+    keys=("" "${keys[@]}")
+}
+
+# Wi-Fi on: WIFI_ENABLED="1", or empty with at least one network
+wifi_on() {
+    [[ $enabled == 1 || ( -z $enabled && ${#ssids[@]} -gt 1 ) ]]
+}
+
+# YAML double quoted string
+quote() {
+    local s=${1//\\/\\\\}
+    printf '"%s"' "${s//\"/\\\"}"
+}
+
+write_netplan() {
+    local i
+    if ! wifi_on || [[ ${#ssids[@]} -le 1 ]]; then
+        rm -f "$netplan_file"
+        return
+    fi
+    local tmp="$netplan_file.tmp"
+    (
+        umask 077
+        {
+            echo "# written from $conf by rpi4deck-wifi, changes here are lost"
+            echo "network:"
+            echo "  version: 2"
+            echo "  renderer: networkd"
+            echo "  wifis:"
+            echo "    wlan0:"
+            echo "      dhcp4: yes"
+            echo "      dhcp6: yes"
+            echo "      regulatory-domain: $(quote "$country")"
+            echo "      access-points:"
+            local -A seen=()
+            for ((i = 1; i < ${#ssids[@]}; i++)); do
+                [[ -n ${seen[${ssids[i]}]} ]] && continue
+                seen[${ssids[i]}]=1
+                echo "        $(quote "${ssids[i]}"):"
+                if [[ -n ${keys[i]} ]]; then
+                    echo "          password: $(quote "${keys[i]}")"
+                else
+                    echo "          {}"
+                fi
+            done
+        } > "$tmp"
+    )
+    mv "$tmp" "$netplan_file"
+}
+
+# the saved networks as wifi.* keys (wifi.enabled, wifi.country, wifi.ssid, wifi.key, wifi2.ssid...)
+print_state() {
+    local i slot
+    read_conf
+    if wifi_on; then echo "wifi.enabled=1"; else echo "wifi.enabled=0"; fi
+    echo "wifi.country=$country"
+    for ((i = 1; i < ${#ssids[@]}; i++)); do
+        slot=wifi
+        ((i > 1)) && slot=wifi$i
+        echo "$slot.ssid=${ssids[i]}"
+        echo "$slot.key=${keys[i]}"
+    done
+}
+
+# wifi.* keys on stdin -> rpi4deck.txt (comments and other settings kept)
+save_state() {
+    local line key value n max=0
+    local -A ssid_by=() key_by=()
+    local new_enabled="" new_country="FR"
+    while IFS= read -r line || [[ -n $line ]]; do
+        [[ $line == *=* ]] || continue
+        key=${line%%=*}
+        value=${line#*=}
+        if [[ $value == *[[:cntrl:]]* ]]; then
+            echo "rpi4deck-wifi: control character in $key" >&2
+            return 1
+        fi
+        case $key in
+            wifi.enabled)
+                [[ $value =~ ^[01]?$ ]] || { echo "rpi4deck-wifi: wifi.enabled: 0 or 1" >&2; return 1; }
+                new_enabled=$value ;;
+            wifi.country)
+                [[ $value =~ ^([A-Z]{2})?$ ]] || { echo "rpi4deck-wifi: wifi.country: two letter code" >&2; return 1; }
+                new_country=$value ;;
+            wifi.ssid | wifi[0-9].ssid | wifi[0-9][0-9].ssid)
+                n=${key%.ssid}; n=${n#wifi}; n=$((10#${n:-1}))
+                if ((${#value} > 32)); then
+                    echo "rpi4deck-wifi: SSID longer than 32 characters" >&2
+                    return 1
+                fi
+                ssid_by[$n]=$value ;;
+            wifi.key | wifi[0-9].key | wifi[0-9][0-9].key)
+                n=${key%.key}; n=${n#wifi}; n=$((10#${n:-1}))
+                if [[ -n $value && ! ( ${#value} -ge 8 && ${#value} -le 63 ) && ! $value =~ ^[0-9A-Fa-f]{64}$ ]]; then
+                    echo "rpi4deck-wifi: Wi-Fi key: 8 to 63 characters (or 64 hexadecimal digits)" >&2
+                    return 1
+                fi
+                key_by[$n]=$value ;;
+        esac
+    done
+
+    # networks renumbered from 1, as ES does
+    local names=() values=()
+    names+=(WIFI_ENABLED WIFI_COUNTRY) values+=("$new_enabled" "$new_country")
+    for n in $(printf '%s\n' "${!ssid_by[@]}" | sort -n); do
+        [[ -n ${ssid_by[$n]} ]] || continue
+        max=$((max + 1))
+        if ((max == 1)); then
+            names+=(WIFI_SSID WIFI_KEY)
+        else
+            names+=("WIFI${max}_SSID" "WIFI${max}_KEY")
+        fi
+        values+=("${ssid_by[$n]}" "${key_by[$n]}")
+    done
+    ((max == 0)) && names+=(WIFI_SSID WIFI_KEY) values+=("" "")
+
+    local list tmp i
+    list=$(mktemp) || return 1
+    for ((i = 0; i < ${#names[@]}; i++)); do
+        printf '%s\t%s\n' "${names[i]}" "${values[i]}"
+    done > "$list"
+    tmp="$conf.tmp"
+    touch "$conf"
+    # known keys rewritten in place, older networks dropped, new keys at the end
+    awk -F '\t' '
+        NR == FNR { order[++count] = $1; value[$1] = substr($0, length($1) + 2); next }
+        match($0, /^[[:space:]]*(WIFI[0-9]*_(SSID|KEY)|WIFI_COUNTRY|WIFI_ENABLED)[[:space:]]*=/) {
+            name = substr($0, RSTART, RLENGTH); sub(/^[[:space:]]*/, "", name); sub(/[[:space:]]*=$/, "", name)
+            if ((name in value) && !(name in done)) { print name "=\"" value[name] "\""; done[name] = 1 }
+            next
+        }
+        { print }
+        END { for (i = 1; i <= count; i++) if (!(order[i] in done)) print order[i] "=\"" value[order[i]] "\"" }
+    ' "$list" "$conf" > "$tmp"
+    local rc=$?
+    rm -f "$list"
+    if ((rc != 0)); then
+        rm -f "$tmp"
+        return 1
+    fi
+    # the boot partition is FAT: no rename over the file, rewrite it
+    cat "$tmp" > "$conf" && rm -f "$tmp" && sync "$conf" 2>/dev/null
+    return 0
+}
+
+# ---- scan ---------------------------------------------------------------------------
+
+# "\tSSID: ..." lines of iw, escapes (\xNN) decoded, one SSID per line without duplicates
+ssids_of_iw() {
+    local line ssid
+    local -A seen=()
+    while IFS= read -r line; do
+        [[ $line =~ ^[[:space:]]+SSID:\ (.*)$ ]] || continue
+        ssid=$(printf '%b' "${BASH_REMATCH[1]}")
+        [[ -z $ssid || -n ${seen[$ssid]} ]] && continue
+        seen[$ssid]=1
+        printf '%s\n' "$ssid"
+    done
+}
+
+# ---- network --------------------------------------------------------------------
+
+apply_network() {
+    local dev
+    write_netplan
+    [[ -n $dry ]] && return 0
+    dev=$(iface) || return 0
+    netplan apply
+    if ! wifi_on; then
+        ip link set dev "$dev" down 2>/dev/null
+    elif [[ ${#ssids[@]} -le 1 ]]; then
+        # Wi-Fi on but no network yet: the interface stays up for the scan of the ES menu
+        ip link set dev "$dev" up 2>/dev/null
+    fi
+    return 0
+}
+
+# ask wpa_supplicant (started by netplan) for this network, then wait for its address
+connect() {
+    local want=$1 dev id line i current
+    dev=$(iface) || return 1
+    for ((i = 0; i < 10; i++)); do
+        [[ -S /run/wpa_supplicant/$dev ]] && break
+        sleep 1
+    done
+    if command -v wpa_cli >/dev/null && [[ -S /run/wpa_supplicant/$dev ]]; then
+        id=""
+        while IFS=$'\t' read -r -a line; do
+            [[ ${line[1]} == "$want" ]] && id=${line[0]}
+        done < <(wpa_cli -p /run/wpa_supplicant -i "$dev" list_networks 2>/dev/null | tail -n +2)
+        [[ -n $id ]] && wpa_cli -p /run/wpa_supplicant -i "$dev" select_network "$id" >/dev/null
+    fi
+    for ((i = 0; i < 40; i++)); do
+        current=$(iw dev "$dev" link 2>/dev/null | ssids_of_iw)
+        if [[ $current == "$want" ]] && ip -4 -o addr show dev "$dev" 2>/dev/null | grep -q ' inet '; then
+            return 0
+        fi
+        sleep 1
+    done
+    echo "rpi4deck-wifi: not connected to $want" >&2
+    return 1
+}
+
+# ---- commands -------------------------------------------------------------------
+
+as_root() {
+    if [[ $EUID -ne 0 && -z $dry ]]; then
+        exec sudo -n "$self" "$@"
+    fi
+}
+
+case $1 in
+    "")
+        [[ -f $conf ]] || exit 0
+        read_conf
+        write_netplan
+        # networkd starts after this script: its configuration only needs to be generated, not applied
+        [[ -n $dry ]] || netplan generate
+        ;;
+    available)
+        [[ -r $conf ]] && iface >/dev/null
+        ;;
+    state)
+        print_state
+        ;;
+    list)
+        dev=$(iface) || exit 1
+        iw dev "$dev" scan dump 2>/dev/null | ssids_of_iw
+        ;;
+    scanlist)
+        as_root "$@"
+        dev=$(iface) || exit 1
+        read_conf
+        wifi_on && [[ -z $dry ]] && ip link set dev "$dev" up 2>/dev/null
+        # wpa_supplicant may be scanning already (busy): one more try, then its last results
+        out=$(iw dev "$dev" scan 2>/dev/null) || { sleep 2; out=$(iw dev "$dev" scan 2>/dev/null); } ||
+            out=$(iw dev "$dev" scan dump 2>/dev/null)
+        printf '%s\n' "$out" | ssids_of_iw
+        ;;
+    apply)
+        as_root "$@"
+        save_state || exit 1
+        read_conf
+        apply_network
+        ;;
+    connect)
+        [[ $# -eq 2 && -n $2 ]] || { echo 'usage: rpi4deck-wifi connect "<ssid>"' >&2; exit 2; }
+        as_root "$@"
+        [[ -n $dry ]] && exit 0
+        connect "$2"
+        ;;
+    *)
+        echo 'usage: rpi4deck-wifi [available | state | list | scanlist | apply | connect "<ssid>"]' >&2
+        exit 2
+        ;;
+esac

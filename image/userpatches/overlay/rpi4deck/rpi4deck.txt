@@ -1,0 +1,16 @@
+# RPi4Deck : réglages lus à chaque démarrage de la console.
+# Ce fichier est sur la partition de démarrage de la carte microSD : il se modifie
+# depuis n'importe quel ordinateur.
+
+# Wi-Fi : nom du réseau et mot de passe, entre guillemets. WIFI_SSID vide : pas
+# de Wi-Fi, seulement le port Ethernet. Le menu réseau de l'interface modifie
+# aussi ce fichier.
+WIFI_SSID=""
+WIFI_KEY=""
+# Autres réseaux, essayés aussi : WIFI2_SSID="..." et WIFI2_KEY="...", puis
+# WIFI3_SSID, WIFI3_KEY...
+# Pays du réseau Wi-Fi (FR, BE, CH, CA...).
+WIFI_COUNTRY="FR"
+# "0" : Wi-Fi coupé (réseaux gardés), "1" : allumé ; vide : allumé dès qu'un
+# réseau est indiqué.
+WIFI_ENABLED=""

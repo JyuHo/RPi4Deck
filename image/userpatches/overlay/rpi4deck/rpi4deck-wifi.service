@@ -1,0 +1,14 @@
+[Unit]
+Description=RPi4Deck Wi-Fi from /boot/firmware/rpi4deck.txt
+DefaultDependencies=no
+RequiresMountsFor=/boot/firmware
+After=local-fs.target
+Before=network-pre.target systemd-networkd.service
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/rpi4deck-wifi
+
+[Install]
+WantedBy=multi-user.target

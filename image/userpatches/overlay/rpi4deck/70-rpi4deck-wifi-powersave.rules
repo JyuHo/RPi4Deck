@@ -1,0 +1,4 @@
+# RPi4Deck: Wi-Fi power saving on to save battery.
+# If SSH or large downloads feel slow, disable it for the current boot with:
+#   sudo iw dev wlan0 set power_save off
+ACTION=="add", SUBSYSTEM=="net", KERNEL=="wlan*", RUN+="/usr/sbin/iw dev $name set power_save on"

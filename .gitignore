@@ -1,3 +1,4 @@
+/Armbian/
 # Build outputs and release archives: keep them in GitHub Releases, not in Git.
 /build/
 image/output/

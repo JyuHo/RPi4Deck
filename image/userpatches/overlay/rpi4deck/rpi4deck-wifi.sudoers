@@ -1,0 +1,3 @@
+# RPi4Deck: the Wi-Fi menu saves the networks in /boot/firmware/rpi4deck.txt and applies them with
+# rpi4deck-wifi, only with these arguments and without password.
+%sudo ALL=(root) NOPASSWD: /usr/local/sbin/rpi4deck-wifi scanlist, /usr/local/sbin/rpi4deck-wifi apply, /usr/local/sbin/rpi4deck-wifi connect *
