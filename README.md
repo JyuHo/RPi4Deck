@@ -23,15 +23,27 @@ précompilés et les scripts d'installation et de mise à jour.
 ## État du projet
 
 - [ ] Image Armbian
-- [ ] Cores RetroArch précompilés
+- [x] Cores RetroArch précompilés
 - [ ] Installateur
 - [ ] Documentation de montage et d'installation
 
 ## Installation
 
-Les images et les archives de cores seront publiées dans les
-[releases](https://github.com/JyuHo/RPi4Deck/releases). Tant que le dépôt ne
-contient que la documentation, il n'y a pas encore d'image à flasher.
+Les archives de cores sont publiées dans les
+[releases](https://github.com/JyuHo/RPi4Deck/releases). La dernière version est
+téléchargeable depuis la page
+[latest](https://github.com/JyuHo/RPi4Deck/releases/latest).
+
+Chaque release contient un fichier `SHA256SUMS`, les archives
+`<core>_libretro.tar.xz` et leur empreinte individuelle. Pour installer un core :
+
+```sh
+mkdir -p ~/.config/retroarch/cores
+tar -xJf snes9x_libretro.tar.xz
+cp snes9x/*_libretro.so ~/.config/retroarch/cores/
+```
+
+L'image Armbian n'est pas encore publiée.
 
 ## Matériel
 
