@@ -45,6 +45,7 @@ git clone --depth 1 --recurse-submodules --shallow-submodules "$repo" "$work"
 export CFLAGS="${CORE_CFLAGS:--O3 -mcpu=cortex-a72 -pipe}"
 export CXXFLAGS="${CORE_CXXFLAGS:-$CFLAGS}"
 
+configure="$(field '.configure')"
 mapfile -t make_args < <(jq -r --arg name "$name" '.cores[] | select(.name == $name) | .make_args[]?' "$manifest")
 mapfile -t cmake_args < <(jq -r --arg name "$name" '.cores[] | select(.name == $name) | .cmake_args[]?' "$manifest")
 
@@ -79,6 +80,11 @@ find_makefile() {
         fi
     done | head -n 1
 }
+
+if [[ -n "$configure" ]]; then
+    echo "==> $name: $configure"
+    (cd "$work" && bash -c "$configure")
+fi
 
 if [[ "$build" == "cmake" ]]; then
     echo "==> $name: cmake build"

@@ -40,11 +40,13 @@
     },
     {
       "name": "picodrive",
-      "repo": "https://github.com/libretro/picodrive.git"
+      "repo": "https://github.com/libretro/picodrive.git",
+      "configure": "./configure"
     },
     {
       "name": "pcsx-rearmed",
-      "repo": "https://github.com/libretro/pcsx_rearmed.git"
+      "repo": "https://github.com/libretro/pcsx_rearmed.git",
+      "configure": "./configure"
     },
     {
       "name": "beetle-psx",
