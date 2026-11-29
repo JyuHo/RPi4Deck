@@ -144,14 +144,25 @@ jobs:
           assets=(dist/*.tar.xz dist/SHA256SUMS)
 
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            draft="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')"
+            if [[ "$draft" != "true" ]]; then
+              echo "release $tag is already published; its immutable assets are left untouched"
+              exit 0
+            fi
             gh release upload "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
-            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" \
-              --title "$title" --notes-file "$notes" --latest
           else
             gh release create "$tag" "${assets[@]}" \
               --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
               --title "$title" \
               --notes-file "$notes" \
-              --latest
+              --draft \
+              --latest=false
           fi
+
+          gh release edit "$tag" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$title" \
+            --notes-file "$notes" \
+            --draft=false \
+            --latest
