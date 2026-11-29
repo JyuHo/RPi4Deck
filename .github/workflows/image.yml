@@ -1,0 +1,216 @@
+name: Image Armbian
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version de l'image (ex. 2026.11.29)"
+        required: true
+        type: string
+      publish:
+        description: "Publier une release épinglée"
+        required: true
+        default: true
+        type: boolean
+      armbian_ref:
+        description: "Branche ou tag Armbian (vide = branche par défaut)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Construire l'image
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Libérer de l'espace disque
+        run: |
+          sudo rm -rf \
+            /usr/local/lib/android \
+            /usr/share/dotnet \
+            /opt/ghc \
+            /usr/local/share/boost \
+            /usr/local/go \
+            /usr/lib/jvm \
+            /opt/az \
+            /usr/share/swift \
+            "${AGENT_TOOLSDIRECTORY:-/opt/hostedtoolcache}"
+          sudo apt-get clean
+          sudo docker image prune -af || true
+          df -h /
+
+      - name: Construire l'image
+        env:
+          RPI4DECK_VERSION: ${{ inputs.version }}
+          ARMBIAN_REF: ${{ inputs.armbian_ref }}
+          RPI4DECK_USER: ${{ secrets.RPI4DECK_USER }}
+          RPI4DECK_PASSWORD: ${{ secrets.RPI4DECK_PASSWORD }}
+          RPI4DECK_ROOT_PASSWORD: ${{ secrets.RPI4DECK_ROOT_PASSWORD }}
+        run: ./image/build.sh
+
+      - name: Vérifier l'image
+        id: verify
+        run: |
+          set -euo pipefail
+          mapfile -t images < <(find image/output -maxdepth 1 -type f -name '*.img.xz')
+          if [[ "${#images[@]}" -ne 1 ]]; then
+            echo "error: expected one .img.xz, found ${#images[@]}" >&2
+            ls -lh image/output >&2
+            exit 1
+          fi
+          image="${images[0]}"
+          xz -t "$image"
+          (cd image/output && sha256sum -c ./*.sha)
+          sha256="$(sha256sum "$image" | cut -d' ' -f1)"
+          kernel=""
+          if [[ "$(basename "$image")" =~ _([0-9]+\.[0-9]+\.[0-9]+)_minimal ]]; then
+            kernel="${BASH_REMATCH[1]}"
+          fi
+          {
+            printf 'version=%s\n' "${{ inputs.version }}"
+            printf 'commit=%s\n' "$GITHUB_SHA"
+            printf 'image=%s\n' "$(basename "$image")"
+            printf 'sha256=%s\n' "$sha256"
+            printf 'kernel=%s\n' "$kernel"
+          } >image/output/build-info.txt
+          cat image/output/build-info.txt
+
+      - name: Publier l'artefact
+        uses: actions/upload-artifact@v7
+        with:
+          name: image
+          path: |
+            image/output/*.img.xz
+            image/output/*.sha
+            image/output/build-info.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Release épinglée
+    needs: build
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Télécharger l'artefact
+        uses: actions/download-artifact@v8
+        with:
+          name: image
+          path: dist
+
+      - name: Préparer les fichiers
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^version=//p' dist/build-info.txt)"
+          commit="$(sed -n 's/^commit=//p' dist/build-info.txt)"
+          image_sha="$(sed -n 's/^sha256=//p' dist/build-info.txt)"
+          kernel="$(sed -n 's/^kernel=//p' dist/build-info.txt)"
+
+          if [[ ! "$version" =~ ^[0-9A-Za-z][0-9A-Za-z._-]*$ ]]; then
+            echo "error: invalid version '$version'" >&2
+            exit 1
+          fi
+
+          mapfile -t images < <(find dist -maxdepth 1 -type f -name '*.img.xz')
+          if [[ "${#images[@]}" -ne 1 ]]; then
+            echo "error: expected one .img.xz, found ${#images[@]}" >&2
+            exit 1
+          fi
+
+          name="rpi4deck-${version}-rpi4b-trixie${kernel:+-$kernel}-arm64.img.xz"
+          mv "${images[0]}" "dist/$name"
+          echo "$image_sha  dist/$name" | sha256sum -c -
+          (cd dist && sha256sum -- "$name" >SHA256SUMS)
+          xz -t "dist/$name"
+
+          {
+            printf 'version=%s\n' "$version"
+            printf 'commit=%s\n' "$commit"
+            printf 'name=%s\n' "$name"
+            printf 'kernel=%s\n' "$kernel"
+            printf 'sha256=%s\n' "$image_sha"
+          } >"$RUNNER_TEMP/release.env"
+          cat "$RUNNER_TEMP/release.env"
+
+      - name: Créer la release épinglée
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/release.env"
+
+          tag="image-v${version}"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "error: release $tag already exists; a pinned release is never overwritten" >&2
+            exit 1
+          fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            echo "error: tag $tag already exists; a pinned release is never moved" >&2
+            exit 1
+          fi
+
+          notes="$RUNNER_TEMP/release-notes.md"
+          {
+            echo "Image Armbian minimale pour **RPi4Deck** sur Raspberry Pi 4."
+            echo
+            echo "| | |"
+            echo "| --- | --- |"
+            echo "| Version | \`$version\` |"
+            echo "| Commit | \`$commit\` |"
+            echo "| Noyau | \`$kernel\` (BORE, \`-O3 -mcpu=cortex-a72\`) |"
+            echo "| Archive | \`$name\` |"
+            echo "| SHA256 | \`$sha256\` |"
+            echo
+            echo "Cette release est **épinglée** : son tag pointe sur le commit ci-dessus"
+            echo "et ses fichiers ne sont plus modifiables après publication."
+            echo
+            echo "## Écriture sur la carte microSD"
+            echo
+            echo '```sh'
+            echo "xz -dk $name"
+            echo "sudo dd if=${name%.xz} of=/dev/sdX bs=4M status=progress conv=fsync"
+            echo '```'
+            echo
+            echo "Remplacer \`/dev/sdX\` par le périphérique de la carte, puis vérifier :"
+            echo
+            echo '```sh'
+            echo "sha256sum -c SHA256SUMS"
+            echo '```'
+            echo
+            echo "Voir [image/README.md](https://github.com/$GITHUB_REPOSITORY/blob/$commit/image/README.md)"
+            echo "pour la configuration et les optimisations."
+          } >"$notes"
+
+          gh release create "$tag" "dist/$name" dist/SHA256SUMS dist/build-info.txt \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$commit" \
+            --title "RPi4Deck $version" \
+            --notes-file "$notes" \
+            --draft \
+            --latest=false
+
+          gh release edit "$tag" \
+            --repo "$GITHUB_REPOSITORY" \
+            --draft=false \
+            --latest=false
+
+          immutable="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isImmutable --jq '.isImmutable')"
+          if [[ "$immutable" != "true" ]]; then
+            echo "::warning::release $tag is not immutable; enable release immutability in the repository settings"
+          fi
+          echo "Released $tag"

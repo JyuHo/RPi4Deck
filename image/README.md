@@ -30,6 +30,29 @@ Variables utiles :
 
 Les images sont copiées dans `image/output/`.
 
+## Publier une image
+
+Le workflow GitHub Actions **Image Armbian** se lance manuellement avec une
+version (par exemple `2026.11.29`) et un choix de publication.
+
+1. l'image est construite sur un runner `ubuntu-24.04-arm` ;
+2. l'archive xz et son SHA256 sont vérifiés ;
+3. une release **épinglée** `image-v<version>` est créée en brouillon, avec son
+   tag pointant sur le commit du workflow ;
+4. les fichiers sont ajoutés, puis la release est publiée.
+
+Une release publiée n'est jamais écrasée : le tag est fixe et, quand
+l'immuabilité des releases est activée sur le dépôt, les fichiers ne peuvent
+plus être modifiés. Les images ne sont donc pas marquées **Latest** pour ne pas
+remplacer le lien stable des cores ; elles se trouvent par leur tag
+`image-v<version>`.
+
+Fichiers publiés :
+
+- `rpi4deck-<version>-rpi4b-trixie-<noyau>-arm64.img.xz` ;
+- `SHA256SUMS` ;
+- `build-info.txt` (version, commit, noyau, SHA256).
+
 ## Optimisations
 
 ### Noyau

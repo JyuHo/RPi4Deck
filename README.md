@@ -22,12 +22,32 @@ précompilés et les scripts d'installation et de mise à jour.
 
 ## État du projet
 
-- [ ] Image Armbian
+- [x] Image Armbian
 - [x] Cores RetroArch précompilés
 - [ ] Installateur
 - [ ] Documentation de montage et d'installation
 
 ## Installation
+
+### Image Armbian
+
+Les images sont publiées dans des releases **épinglées** `image-v<version>` :
+le tag pointe sur le commit qui a produit l'image et la release n'est plus
+modifiée après publication.
+
+Première image :
+[image-v2026.11.29](https://github.com/JyuHo/RPi4Deck/releases/tag/image-v2026.11.29)
+
+```sh
+xz -dk rpi4deck-2026.11.29-rpi4b-trixie-6.18.65-arm64.img.xz
+sudo dd if=rpi4deck-2026.11.29-rpi4b-trixie-6.18.65-arm64.img of=/dev/sdX \
+    bs=4M status=progress conv=fsync
+```
+
+Vérifier l'archive avec le `SHA256SUMS` de la release, puis changer le mot de
+passe par défaut après le premier démarrage.
+
+### Cores RetroArch
 
 Les archives de cores sont publiées dans les
 [releases](https://github.com/JyuHo/RPi4Deck/releases). La dernière version est
@@ -42,8 +62,6 @@ mkdir -p ~/.config/retroarch/cores
 tar -xJf snes9x_libretro.tar.xz
 cp snes9x/*_libretro.so ~/.config/retroarch/cores/
 ```
-
-L'image Armbian n'est pas encore publiée.
 
 ## Matériel
 
