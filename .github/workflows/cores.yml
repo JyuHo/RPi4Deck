@@ -1,0 +1,83 @@
+name: Cores arm64
+
+on:
+  workflow_dispatch:
+    inputs:
+      core:
+        description: "Nom d'un seul core (vide = tous)"
+        required: false
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - "cores/**"
+      - ".github/workflows/cores.yml"
+  pull_request:
+    paths:
+      - "cores/**"
+      - ".github/workflows/cores.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cores-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prepare:
+    name: Liste des cores
+    runs-on: ubuntu-latest
+    outputs:
+      cores: ${{ steps.list.outputs.cores }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        env:
+          CORE_INPUT: ${{ inputs.core }}
+        run: |
+          if [ -n "$CORE_INPUT" ]; then
+            echo "cores=$(jq -cn --arg core "$CORE_INPUT" '[$core]')" >> "$GITHUB_OUTPUT"
+          else
+            echo "cores=$(jq -c '[.cores[].name]' cores/cores.json)" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    name: ${{ matrix.core }}
+    needs: prepare
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        core: ${{ fromJSON(needs.prepare.outputs.cores) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer les dépendances
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential git cmake ninja-build pkg-config jq file \
+            libgl1-mesa-dev libegl1-mesa-dev libgles2-mesa-dev libglu1-mesa-dev libglew-dev \
+            libdrm-dev libgbm-dev libx11-dev libxext-dev libxv-dev libxrandr-dev \
+            libxkbcommon-dev libwayland-dev libdbus-1-dev \
+            libasound2-dev libpulse-dev libudev-dev \
+            zlib1g-dev libpng-dev libfreetype6-dev libfontconfig1-dev \
+            libvulkan-dev libsdl2-dev libzip-dev liblzma-dev libbz2-dev \
+            libjson-c-dev libminiupnpc-dev libnatpmp-dev libssl-dev \
+            libcurl4-openssl-dev libsqlite3-dev
+
+      - name: Compiler ${{ matrix.core }}
+        run: ./cores/build/build-core.sh "${{ matrix.core }}"
+
+      - name: Publier l'artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-${{ matrix.core }}
+          path: |
+            cores/dist/*.tar.xz
+            cores/dist/*.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

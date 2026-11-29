@@ -1,0 +1,90 @@
+{
+  "cores": [
+    {
+      "name": "snes9x",
+      "repo": "https://github.com/libretro/snes9x.git"
+    },
+    {
+      "name": "mgba",
+      "repo": "https://github.com/libretro/mgba.git",
+      "build": "cmake",
+      "cmake_args": [
+        "-DBUILD_LIBRETRO=ON",
+        "-DLIBMGBA_ONLY=ON",
+        "-DCMAKE_BUILD_TYPE=Release"
+      ]
+    },
+    {
+      "name": "gambatte",
+      "repo": "https://github.com/libretro/gambatte-libretro.git"
+    },
+    {
+      "name": "genesis-plus-gx",
+      "repo": "https://github.com/libretro/genesis-plus-gx.git"
+    },
+    {
+      "name": "nestopia",
+      "repo": "https://github.com/libretro/nestopia.git"
+    },
+    {
+      "name": "fceumm",
+      "repo": "https://github.com/libretro/libretro-fceumm.git"
+    },
+    {
+      "name": "beetle-pce-fast",
+      "repo": "https://github.com/libretro/beetle-pce-fast-libretro.git"
+    },
+    {
+      "name": "beetle-supergrafx",
+      "repo": "https://github.com/libretro/beetle-supergrafx-libretro.git"
+    },
+    {
+      "name": "picodrive",
+      "repo": "https://github.com/libretro/picodrive.git"
+    },
+    {
+      "name": "pcsx-rearmed",
+      "repo": "https://github.com/libretro/pcsx_rearmed.git"
+    },
+    {
+      "name": "beetle-psx",
+      "repo": "https://github.com/libretro/beetle-psx-libretro.git"
+    },
+    {
+      "name": "desmume",
+      "repo": "https://github.com/libretro/desmume.git"
+    },
+    {
+      "name": "melonds",
+      "repo": "https://github.com/libretro/melonds.git"
+    },
+    {
+      "name": "mupen64plus-next",
+      "repo": "https://github.com/libretro/mupen64plus-libretro-nx.git",
+      "make_args": [
+        "platform=unix",
+        "FORCE_GLES=1"
+      ]
+    },
+    {
+      "name": "parallel-n64",
+      "repo": "https://github.com/libretro/parallel-n64.git"
+    },
+    {
+      "name": "flycast",
+      "repo": "https://github.com/libretro/flycast.git",
+      "make_args": [
+        "platform=unix",
+        "FORCE_GLES=1"
+      ]
+    },
+    {
+      "name": "beetle-saturn",
+      "repo": "https://github.com/libretro/beetle-saturn-libretro.git"
+    },
+    {
+      "name": "fbneo",
+      "repo": "https://github.com/libretro/fbneo.git"
+    }
+  ]
+}
