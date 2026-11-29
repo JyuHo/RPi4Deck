@@ -1,0 +1,12 @@
+# Build outputs and release archives: keep them in GitHub Releases, not in Git.
+build/
+*.o
+*.img
+*.img.xz
+*.img.gz
+*.tar.xz
+*.zip
+
+# Local files
+.DS_Store
+*.swp
