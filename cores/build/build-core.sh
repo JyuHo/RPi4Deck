@@ -11,7 +11,6 @@ set -euo pipefail
 name="${1:?usage: build-core.sh <core-name>}"
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cores_dir="$(dirname "$script_dir")"
-repo_root="$(dirname "$cores_dir")"
 manifest="$cores_dir/cores.json"
 dist="$cores_dir/dist"
 

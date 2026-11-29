@@ -1,3 +1,5 @@
+# shellcheck shell=bash
+# shellcheck disable=SC2034
 # RPi4Deck Armbian extension: CachyOS-like kernel tuning and image setup for the
 # Raspberry Pi 4.
 #

@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2034
 
 # RPi4Deck image customisation
 # arguments: $RELEASE $LINUXFAMILY $BOARD $BUILD_DESKTOP
