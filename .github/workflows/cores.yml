@@ -81,3 +81,77 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+
+  release:
+    name: Release
+    needs: [prepare, build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Télécharger les archives
+        uses: actions/download-artifact@v8
+        with:
+          path: dist
+          pattern: core-*
+          merge-multiple: true
+
+      - name: Vérifier les archives
+        run: |
+          set -euo pipefail
+          expected="$(jq -r '.cores[].name' cores/cores.json | wc -l)"
+          actual="$(find dist -maxdepth 1 -name '*_libretro.tar.xz' | wc -l)"
+          test "$actual" -eq "$expected"
+          (cd dist && sha256sum ./*.tar.xz > SHA256SUMS)
+          cat dist/SHA256SUMS
+
+      - name: Publier la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          date="$(date -u +%Y.%m.%d)"
+          short="${GITHUB_SHA::7}"
+          tag="cores-$date-$short"
+          title="Cores arm64 $date ($short)"
+          notes="$RUNNER_TEMP/release-notes.md"
+
+          {
+            echo "Cores RetroArch arm64 pour le Raspberry Pi 4 (Cortex-A72), compilés depuis \`$short\`."
+            echo
+            echo "## Installation"
+            echo
+            echo '```sh'
+            echo 'mkdir -p ~/.config/retroarch/cores'
+            echo 'tar -xJf <core>_libretro.tar.xz'
+            echo 'cp <core>/*_libretro.so ~/.config/retroarch/cores/'
+            echo '```'
+            echo
+            echo "## Cores"
+            echo
+            jq -r '.cores[] | "- `\(.name)`"' cores/cores.json
+            echo
+            echo "## Vérification"
+            echo
+            echo '```sh'
+            echo 'sha256sum -c SHA256SUMS'
+            echo '```'
+          } > "$notes"
+
+          assets=(dist/*.tar.xz dist/SHA256SUMS)
+
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" \
+              --title "$title" --notes-file "$notes" --latest
+          else
+            gh release create "$tag" "${assets[@]}" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "$title" \
+              --notes-file "$notes" \
+              --latest
+          fi

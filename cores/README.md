@@ -8,8 +8,24 @@ Ce dossier contient les cores libretro utilisés par le RPi4Deck.
 Chaque core reste sous sa licence d'origine. Voir
 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 
-Les archives volumineuses doivent être publiées dans les releases GitHub plutôt
-que committées dans Git.
+Les archives volumineuses sont publiées dans les releases GitHub plutôt que
+committées dans Git.
+
+## Releases
+
+À chaque push sur `main`, la CI crée une release
+`cores-AAAAMMJJ-<commit>` contenant les 18 archives `.tar.xz`, leur SHA256
+individuel et un fichier `SHA256SUMS`. La dernière release est disponible ici :
+
+https://github.com/JyuHo/RPi4Deck/releases/latest
+
+Pour installer un core :
+
+```sh
+mkdir -p ~/.config/retroarch/cores
+tar -xJf snes9x_libretro.tar.xz
+cp snes9x/*_libretro.so ~/.config/retroarch/cores/
+```
 
 ## Cores compilés par la CI
 
