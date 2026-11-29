@@ -7,9 +7,9 @@ retrogaming. Le projet fournit une image Armbian allégée, les cores RetroArch
 précompilés et les scripts d'installation et de mise à jour.
 
 > Le projet est en cours de construction. L'image, les cores et l'installateur
-> seront ajoutés progressivement.
+> sont disponibles ; la documentation de montage reste à compléter.
 
-## Contenu prévu
+## Contenu
 
 | Élément | Rôle |
 | --- | --- |
@@ -24,7 +24,7 @@ précompilés et les scripts d'installation et de mise à jour.
 
 - [x] Image Armbian
 - [x] Cores RetroArch précompilés
-- [ ] Installateur
+- [x] Installateur
 - [ ] Documentation de montage et d'installation
 
 ## Installation
@@ -46,6 +46,19 @@ sudo dd if=rpi4deck-2026.11.29-rpi4b-trixie-6.18.65-arm64.img of=/dev/sdX \
 
 Vérifier l'archive avec le `SHA256SUMS` de la release, puis changer le mot de
 passe par défaut après le premier démarrage.
+
+### Installateur
+
+L'image contient `rpi4deck-install`. Une fois connecté en SSH :
+
+```sh
+sudo rpi4deck-install install
+```
+
+L'installateur récupère RetroArch, les cores et EmulationStation-RE, vérifie
+leurs empreintes SHA256, écrit les configurations et active le démarrage de
+l'interface sur `tty1`. Voir [installer/README.md](installer/README.md) pour les
+commandes, les options et le dépannage.
 
 ### Cores RetroArch
 

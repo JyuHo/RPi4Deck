@@ -1,0 +1,27 @@
+[Unit]
+Description=RPi4Deck EmulationStation
+After=systemd-user-sessions.service network-online.target sound.target
+Wants=network-online.target
+Conflicts=getty@tty1.service
+
+[Service]
+Type=simple
+User=__USER__
+Group=__USER__
+PAMName=login
+TTYPath=/dev/tty1
+StandardInput=tty
+StandardOutput=tty
+StandardError=journal
+Environment=HOME=__HOME__
+Environment=SDL_VIDEODRIVER=kmsdrm
+Environment=SDL_AUDIODRIVER=alsa
+ExecStart=/usr/bin/emulationstation
+Restart=on-failure
+RestartSec=3
+TTYReset=yes
+TTYVHangup=yes
+KillMode=mixed
+
+[Install]
+WantedBy=multi-user.target
