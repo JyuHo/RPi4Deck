@@ -14,8 +14,8 @@ committées dans Git.
 ## Releases
 
 À chaque push sur `main`, la CI crée une release
-`cores-AAAAMMJJ-<commit>` contenant les 18 archives `.tar.xz`, leur SHA256
-individuel et un fichier `SHA256SUMS`. La dernière release est disponible ici :
+`cores-AAAAMMJJ-<commit>` contenant les 18 archives `.tar.xz` et un fichier
+`SHA256SUMS`. La dernière release est disponible ici :
 
 https://github.com/JyuHo/RPi4Deck/releases/latest
 
