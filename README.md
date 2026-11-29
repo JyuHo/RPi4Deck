@@ -16,7 +16,9 @@ précompilés et les scripts d'installation et de mise à jour.
 | `image/` | Image Armbian pour Raspberry Pi 4, sans bureau lourd, à écrire sur microSD. |
 | `cores/` | Cores RetroArch précompilés pour arm64. |
 | `installer/` | Scripts d'installation, de mise à jour et de configuration. |
+| `controller/` | Firmware et câblage du contrôleur de la manette Wii U. |
 | `tools/` | Outils de construction et de publication des archives. |
+| `docs/` | Documentation de montage, de build et de dépannage. |
 
 ## État du projet
 
