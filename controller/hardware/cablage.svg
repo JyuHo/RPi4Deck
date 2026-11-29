@@ -196,7 +196,7 @@
 <circle cx="870" cy="1435" r="4.5" fill="#dc2626"/>
 <polyline points="870,1435 940,1435 940,975 1010,975" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
 <text x="40" y="1509" font-size="14" text-anchor="start" font-weight="normal" fill="#374151">• PCB violet : interrupteur d'alimentation du Pi (VCC-IN depuis le 5 V du RetroPSU, VCC-OUT vers le Pi). Son TX suit le</text>
-<text x="40" y="1531" font-size="14" text-anchor="start" font-weight="normal" fill="#374151">  GPIO14 du Pi : haut tant que le Pi tourne, il retombe à l'extinction et le 5 V est coupé. L'image active enable_uart=1.</text>
+<text x="40" y="1531" font-size="14" text-anchor="start" font-weight="normal" fill="#374151">  GPIO14 du Pi : haut tant que le Pi tourne, il retombe à l'extinction et le 5 V est coupé. Activer enable_uart=1 dans config.txt.</text>
 <text x="40" y="1553" font-size="14" text-anchor="start" font-weight="normal" fill="#374151">• Broche 11 de la Teensy (L) : la LED soudée sur la Teensy est aussi sur cette broche ; si L reste enfoncé,</text>
 <text x="40" y="1575" font-size="14" text-anchor="start" font-weight="normal" fill="#374151">  retirer la LED ou passer le fil sur la broche 24 (E6) et changer PIN_L dans le code.</text>
 <text x="40" y="1597" font-size="14" text-anchor="start" font-weight="normal" fill="#374151">• Tout changement de broche se fait en haut de rpi4deck-manette.ino, puis ici (controller/tools/cablage.py).</text>

@@ -1,11 +1,11 @@
 // RPi4Deck - manette Teensy 2.0 (coque de manette Wii U, PCB de façade Helder)
 //
 // La Teensy se présente au Pi comme une seule manette USB : 14 boutons, la croix en 4 boutons et deux sticks
-// analogiques. Pas de mode clavier ni de combinaisons cachées : ES-NE et RetroArch règlent tout (raccourcis avec
-// le bouton HOME choisi comme « hotkey » dans la configuration des manettes d'ES-NE).
+// analogiques. Pas de mode clavier ni de combinaisons cachées : l'interface et RetroArch règlent tout (raccourcis
+// avec le bouton HOME choisi comme « hotkey » dans la configuration des manettes).
 //
 // Arduino IDE + Teensyduino : Outils > Board « Teensy 2.0 », USB Type « Keyboard + Mouse + Joystick ».
-// Brochage relevé sur la console avec le mode debug (les broches de l'ancien sketch de Zark Wizard ne correspondaient pas).
+// Brochage relevé sur la console avec le mode debug.
 
 // ---------------------------------------------------------------------------------------------------------------
 // Réglages
@@ -38,7 +38,7 @@ const uint8_t PIN_DROITE = 13;
 
 // LED du bouton HOME (HOME LED 1 du PCB de façade), broche à intensité variable (PWM). Par ordre de priorité :
 //   HOME enfoncé : allumée ; extinction en cours : clignote vite ; batterie faible : clignote ;
-//   en charge : allumée ; ES-NE prêt : veilleuse ; Pi en train de démarrer : « respire ».
+//   en charge : allumée ; interface prête : veilleuse ; Pi en train de démarrer : « respire ».
 // 3 clignotements à la mise sous tension.
 const uint8_t PIN_LED_HOME = 10;
 const uint8_t LUMIERE_VEILLEUSE = 40;   // 0 à 255
@@ -53,7 +53,7 @@ const uint8_t ANA_GAUCHE_Y = 4;
 const uint8_t ANA_DROIT_X = 0;
 const uint8_t ANA_DROIT_Y = 1;
 
-// sens des axes, comme dans l'ancien sketch (les deux axes verticaux inversés)
+// sens des axes (les deux axes verticaux inversés)
 const bool INVERSE_GAUCHE_X = false;
 const bool INVERSE_GAUCHE_Y = true;
 const bool INVERSE_DROIT_X = false;
@@ -62,7 +62,7 @@ const bool INVERSE_DROIT_Y = true;
 // Zone morte autour du centre, en pas du convertisseur (0 à 1023). Monter si un stick dérive au repos.
 const int ZONE_MORTE = 40;
 // Course supposée d'un stick avant qu'il ait été poussé à fond. Elle s'élargit dès que le stick va plus loin :
-// la pleine course est atteinte sans réglage, ce que faisaient les modes N64 / PSX de l'ancien sketch.
+// la pleine course est atteinte sans réglage, sans modes N64 / PSX séparés.
 const int COURSE_INITIALE = 300;
 
 // temps de stabilisation d'un bouton (anti-rebond)
@@ -145,7 +145,8 @@ int convertir(Axe &axe, int brut) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// État du Pi pour la LED HOME : rpi4deck-powerd l'écrit dans deux voyants du clavier USB de la Teensy (Compose et Kana),
+// État du Pi pour la LED HOME : le service d'alimentation l'écrit dans deux voyants du clavier USB de la Teensy
+// (Compose et Kana),
 // que la console Linux ne touche pas. Le cœur Teensy 2.0 les reçoit dans keyboard_leds.
 
 extern "C" volatile uint8_t keyboard_leds;

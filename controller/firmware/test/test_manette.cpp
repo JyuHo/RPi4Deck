@@ -1,5 +1,5 @@
 // Essai du sketch sur un PC : les fonctions Arduino et Teensy sont simulées, le sketch est inclus tel quel.
-// g++ -std=gnu++11 -Wall -o test_manette controller/test/test_manette.cpp && ./test_manette
+// g++ -std=gnu++11 -Wall -o test_manette controller/firmware/test/test_manette.cpp && ./test_manette
 #include <cassert>
 #include <cstdio>
 #include <cstdint>
@@ -54,7 +54,7 @@ struct JoystickSim {
   void send_now() { envois++; }
 } Joystick;
 
-#include "../firmware/rpi4deck-manette/rpi4deck-manette.ino"
+#include "../rpi4deck-manette/rpi4deck-manette.ino"
 
 static void tours(int n) { for (int i = 0; i < n; i++) loop(); }
 
@@ -96,7 +96,7 @@ int main() {
   assert(etatPi() == PI_BATTERIE_FAIBLE);
   keyboard_leds = 0x18;
   assert(etatPi() == PI_EXTINCTION);
-  // ES-NE prêt : la boucle met la veilleuse, la charge allume la LED
+  // Interface prête : la boucle met la veilleuse, la charge allume la LED
   keyboard_leds = 0x08;
   tours(2);
   assert(led[PIN_LED_HOME] == LUMIERE_VEILLEUSE);

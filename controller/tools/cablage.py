@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dessine controller/cablage.svg, le schéma de câblage de la manette.
+"""Dessine controller/hardware/cablage.svg, le schéma de câblage de la manette.
 
 Le brochage vient de rpi4deck-manette.ino : changer une broche là-bas, puis la changer ici et relancer
 python3 controller/tools/cablage.py
@@ -262,7 +262,7 @@ line([(RX + RW, violet["VCC-OUT"]), (xo, violet["VCC-OUT"]), (xo, Y_PI_5V), (PX,
 NY = VY + VH + 60
 notes = [
     "• PCB violet : interrupteur d'alimentation du Pi (VCC-IN depuis le 5 V du RetroPSU, VCC-OUT vers le Pi). Son TX suit le",
-    "  GPIO14 du Pi : haut tant que le Pi tourne, il retombe à l'extinction et le 5 V est coupé. L'image active enable_uart=1.",
+    "  GPIO14 du Pi : haut tant que le Pi tourne, il retombe à l'extinction et le 5 V est coupé. Activer enable_uart=1 dans config.txt.",
     "• Broche 11 de la Teensy (L) : la LED soudée sur la Teensy est aussi sur cette broche ; si L reste enfoncé,",
     "  retirer la LED ou passer le fil sur la broche 24 (E6) et changer PIN_L dans le code.",
     "• Tout changement de broche se fait en haut de rpi4deck-manette.ino, puis ici (controller/tools/cablage.py).",
@@ -270,7 +270,7 @@ notes = [
 for i, n in enumerate(notes):
     t(40, NY + i * 22, n, 14, fill="#374151")
 
-out = Path(__file__).resolve().parent.parent / "cablage.svg"
+out = Path(__file__).resolve().parent.parent / "hardware" / "cablage.svg"
 H = NY + len(notes) * 22 + 20
 out.write_text(
     f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '

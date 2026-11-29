@@ -6,8 +6,8 @@ RPi4Deck transforme un Raspberry Pi 4 et une manette Wii U en console portable d
 retrogaming. Le projet fournit une image Armbian allégée, les cores RetroArch
 précompilés et les scripts d'installation et de mise à jour.
 
-> Le dépôt vient d'être réinitialisé. L'image, les cores et l'installateur seront
-> ajoutés progressivement.
+> Le projet est en cours de construction. L'image, les cores et l'installateur
+> seront ajoutés progressivement.
 
 ## Contenu prévu
 
