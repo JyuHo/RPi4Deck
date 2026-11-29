@@ -11,7 +11,9 @@ RPi4Deck sur l'image Armbian :
 
 Les releases utilisées par défaut sont épinglées dans
 [`versions.env`](versions.env) et vérifiées avec leur fichier `SHA256SUMS`.
-`update` suit les dernières releases.
+`update` suit les dernières releases : les cores sont reconstruits chaque lundi
+depuis les dépôts upstream, donc `sudo rpi4deck-install update` récupère la
+release de la semaine. `install` reste sur les versions épinglées.
 
 ## Utilisation
 

@@ -68,7 +68,8 @@ téléchargeable depuis la page
 [latest](https://github.com/JyuHo/RPi4Deck/releases/latest).
 
 Chaque release contient les archives `<core>_libretro.tar.xz` et un fichier
-`SHA256SUMS` pour les vérifier. Pour installer un core :
+`SHA256SUMS` pour les vérifier. Les cores sont reconstruits depuis les dépôts
+upstream **chaque lundi**. Pour installer un core :
 
 ```sh
 mkdir -p ~/.config/retroarch/cores
