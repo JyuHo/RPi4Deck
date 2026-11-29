@@ -71,7 +71,8 @@ jq -e '
         (.repo | type == "string" and startswith("https://github.com/libretro/")) and
         ((.make_args // []) | type == "array") and
         ((.cmake_args // []) | type == "array") and
-        ((.configure // "") | type == "string")
+        ((.configure // "") | type == "string") and
+        ((.makefile // "") | type == "string")
     )
 ' cores/cores.json >/dev/null
 
