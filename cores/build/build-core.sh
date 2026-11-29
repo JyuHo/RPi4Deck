@@ -46,6 +46,7 @@ export CFLAGS="${CORE_CFLAGS:--O3 -mcpu=cortex-a72 -pipe}"
 export CXXFLAGS="${CORE_CXXFLAGS:-$CFLAGS}"
 
 configure="$(field '.configure')"
+makefile_override="$(field '.makefile')"
 mapfile -t make_args < <(jq -r --arg name "$name" '.cores[] | select(.name == $name) | .make_args[]?' "$manifest")
 mapfile -t cmake_args < <(jq -r --arg name "$name" '.cores[] | select(.name == $name) | .cmake_args[]?' "$manifest")
 
@@ -95,8 +96,12 @@ if [[ "$build" == "cmake" ]]; then
         "${cmake_args[@]}"
     cmake --build "$work/build" -j"$(nproc)"
 else
-    makefile="$(find_makefile)"
-    if [[ -z "$makefile" ]]; then
+    if [[ -n "$makefile_override" ]]; then
+        makefile="$work/$makefile_override"
+    else
+        makefile="$(find_makefile)"
+    fi
+    if [[ -z "$makefile" || ! -f "$makefile" ]]; then
         echo "error: no libretro Makefile found for $name" >&2
         exit 1
     fi
