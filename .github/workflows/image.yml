@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 360
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -90,7 +90,7 @@ jobs:
           cat image/output/build-info.txt
 
       - name: Publier l'artefact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: image
           path: |
@@ -100,17 +100,45 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  verify:
+    name: Vérifier le contenu de l'image
+    needs: build
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Télécharger l'artefact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image
+          path: dist
+
+      - name: Installer les outils
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends e2fsprogs fdisk util-linux xz-utils
+
+      - name: Contrôler l'image
+        run: |
+          set -euo pipefail
+          image="$(find dist -type f -name '*.img.xz' -print -quit)"
+          test -n "$image"
+          sudo ./tests/check-image.sh "$image"
+
   release:
     name: Release épinglée
-    needs: build
+    needs: [build, verify]
     if: inputs.publish && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - name: Télécharger l'artefact
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: image
           path: dist
@@ -148,6 +176,11 @@ jobs:
             printf 'sha256=%s\n' "$image_sha"
           } >"$RUNNER_TEMP/release.env"
           cat "$RUNNER_TEMP/release.env"
+
+      - name: Attester l'image
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*.img.xz
 
       - name: Créer la release épinglée
         env:
