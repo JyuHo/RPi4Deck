@@ -21,3 +21,11 @@ Les outils requis : `bash`, `git`, `jq`, `g++`, `python3` avec PyYAML,
 ```sh
 ./tests/check.sh
 ```
+
+`installer-container.sh` exécute une installation complète dans un conteneur
+Debian trixie arm64 : RetroArch, les cores épinglés, EmulationStation-RE et les
+configurations. Il est lancé par le job `installer` du workflow `Validate`.
+
+`check-image.sh` inspecte la partition racine d'une image et vérifie l'installateur,
+les versions épinglées et les options du noyau (BORE, 1000 Hz, MGLRU, BBR). Il
+est lancé par le job `verify` du workflow `Image Armbian` avant toute release.

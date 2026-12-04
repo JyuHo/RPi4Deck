@@ -125,10 +125,24 @@ stage="$dist/$name"
 rm -rf "$stage"
 mkdir -p "$stage"
 for core in "${cores[@]}"; do
-    file "$core" | grep -q 'ARM aarch64' || {
+    grep -q 'ARM aarch64' <<< "$(file "$core")" || {
         echo "error: $core is not an arm64 binary" >&2
         exit 1
     }
+    if command -v readelf >/dev/null 2>&1; then
+        grep -q 'Machine:.*AArch64' <<< "$(readelf -h "$core")" || {
+            echo "error: $core is not an AArch64 ELF" >&2
+            exit 1
+        }
+    fi
+    if command -v ldd >/dev/null 2>&1; then
+        ldd_output="$(ldd "$core" 2>&1 || true)"
+        if grep -q 'not found' <<< "$ldd_output"; then
+            echo "error: $core has missing shared libraries" >&2
+            printf '%s\n' "$ldd_output" >&2
+            exit 1
+        fi
+    fi
     cp "$core" "$stage/"
     strip --strip-unneeded "$stage/$(basename "$core")" 2>/dev/null || true
 done
@@ -136,6 +150,14 @@ git -C "$work" rev-parse --short HEAD >"$stage/version.txt"
 
 rm -f "$dist/${name}_libretro.tar.xz" "$dist/${name}_libretro.tar.xz.sha256"
 tar -C "$dist" -cJf "$dist/${name}_libretro.tar.xz" "$name"
+grep -q '_libretro.so$' <<< "$(tar -tJf "$dist/${name}_libretro.tar.xz")" || {
+    echo "error: archive has no libretro core" >&2
+    exit 1
+}
+grep -q '/version.txt$' <<< "$(tar -tJf "$dist/${name}_libretro.tar.xz")" || {
+    echo "error: archive has no version.txt" >&2
+    exit 1
+}
 (
     cd "$dist"
     sha256sum "${name}_libretro.tar.xz" >"${name}_libretro.tar.xz.sha256"
