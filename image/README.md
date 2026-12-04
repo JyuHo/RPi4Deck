@@ -20,7 +20,7 @@ Variables utiles :
 | Variable | Défaut | Rôle |
 | --- | --- | --- |
 | `ARMBIAN_DIR` | `Armbian/` | Arbre Armbian existant à utiliser. |
-| `ARMBIAN_REF` | branche par défaut | Branche ou tag Armbian à cloner. |
+| `ARMBIAN_REF` | `v26.11.0-trunk.151` | Branche ou tag Armbian à cloner. |
 | `RPI4DECK_KERNEL_O3` | `yes` | Compiler le noyau en `-O3` (`no` pour `-O2`). |
 | `RPI4DECK_INSTALL_HEADERS` | `no` | Installer les en-têtes du noyau dans l'image. |
 | `RPI4DECK_USER` | `rpi4deck` | Utilisateur créé au premier démarrage. |
