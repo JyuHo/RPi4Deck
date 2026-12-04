@@ -4,7 +4,8 @@
 # Usage: image/build.sh [extra compile.sh options]
 #
 # Armbian is cloned into Armbian/ when it is not already there. Set ARMBIAN_DIR
-# to use another checkout, or ARMBIAN_REF to pick a branch or tag.
+# to use another checkout, or ARMBIAN_REF to pick a branch or tag. The default
+# is pinned so that an image build is reproducible.
 #
 # Optional environment variables:
 #   RPI4DECK_USER, RPI4DECK_PASSWORD   user created at first boot (default: rpi4deck / rpi4deck)
@@ -21,6 +22,7 @@ set -euo pipefail
 image_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_dir="$(dirname "$image_dir")"
 armbian_dir="${ARMBIAN_DIR:-$repo_dir/Armbian}"
+armbian_ref="${ARMBIAN_REF:-v26.11.0-trunk.151}"
 userpatches="$image_dir/userpatches"
 output_dir="$image_dir/output"
 
@@ -31,8 +33,8 @@ if [[ ! -x "$armbian_dir/compile.sh" ]]; then
         exit 1
     fi
     echo "Armbian not found, cloning into $armbian_dir"
-    if [[ -n "${ARMBIAN_REF:-}" ]]; then
-        git clone --depth 1 --branch "$ARMBIAN_REF" https://github.com/armbian/build.git "$armbian_dir"
+    if [[ -n "$armbian_ref" ]]; then
+        git clone --depth 1 --branch "$armbian_ref" https://github.com/armbian/build.git "$armbian_dir"
     else
         git clone --depth 1 https://github.com/armbian/build.git "$armbian_dir"
     fi
