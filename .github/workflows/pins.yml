@@ -1,0 +1,52 @@
+name: Version pins
+
+on:
+  schedule:
+    # Monday, after the weekly cores build.
+    - cron: "43 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: Vérifier les versions épinglées
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Comparer avec les dernières releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ./tools/update-pins.sh --check; then
+            exit 0
+          fi
+
+          ./tools/update-pins.sh > /tmp/update.log
+          {
+            echo "Les versions épinglées dans \`installer/versions.env\` sont en retard."
+            echo
+            echo '```diff'
+            cat /tmp/update.log
+            echo '```'
+            echo
+            echo "Appliquer la mise à jour :"
+            echo
+            echo '```sh'
+            echo "./tools/update-pins.sh"
+            echo '```'
+          } > /tmp/issue.md
+
+          title="Mettre à jour les versions épinglées"
+          existing="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
+            --search "$title" --json number --jq '.[0].number // empty')"
+          if [[ -n "$existing" ]]; then
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body-file /tmp/issue.md
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file /tmp/issue.md
+          fi
