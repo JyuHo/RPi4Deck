@@ -190,6 +190,15 @@ jobs:
           source "$RUNNER_TEMP/release.env"
 
           tag="image-v${version}"
+          # A release that targets an older commit than main needs the workflow
+          # scope when that commit changed a workflow file. GITHUB_TOKEN cannot
+          # grant it, so only publish builds that are still main.
+          main_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          if [[ "$commit" != "$main_sha" ]]; then
+            echo "error: image was built from $commit but main is now $main_sha" >&2
+            echo "rebuild from main before publishing" >&2
+            exit 1
+          fi
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "error: release $tag already exists; a pinned release is never overwritten" >&2
             exit 1
